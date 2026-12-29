@@ -1,12 +1,1 @@
-{
-  "crons": [
-    {
-      "path": "/api/cron/chzzk",
-      "schedule": "*/5 * * * *"
-    },
-    {
-      "path": "/api/cron/youtube",
-      "schedule": "*/10 * * * *"
-    }
-  ]
-}
+{}
