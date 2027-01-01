@@ -83,4 +83,11 @@ create policy "push_insert_own" on public.push_subscriptions
 create policy "push_delete_own" on public.push_subscriptions
   for delete to authenticated using (auth.uid() = user_id);
 
+-- 테이블 기본 권한 부여 (permission denied 방지)
+grant usage on schema public to anon, authenticated;
+grant select on public.creators to anon, authenticated;
+grant insert, update on public.creators to authenticated;
+grant select, insert, delete on public.subscriptions to authenticated;
+grant select, insert, delete on public.push_subscriptions to authenticated;
+
 -- notification_logs: 서버(Service Role)에서만 접근

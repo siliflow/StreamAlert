@@ -331,7 +331,7 @@ export default function HomePage() {
     setCreators((prev) => [data, ...prev]);
     setChannelId("");
     setChannelName("");
-    showNotice(`${data.name} 방송인 알림을 구독했습니다!`, "success");
+    showNotice(`${data.name} 방송인 알림을 팔로우했습니다!`, "success");
   }
 
   return (
@@ -553,7 +553,7 @@ export default function HomePage() {
               <span className="text-emerald-400"> 놓치지 마세요</span>
             </h2>
             <p className="text-sm text-zinc-400 max-w-xl">
-              채널을 구독하고 푸시 알림을 켜두면, 방송이 시작될 때 PC와 모바일로 바로 알려드립니다.
+              채널을 팔로우하고 푸시 알림을 켜두면, 방송이 시작될 때 PC와 모바일로 바로 알려드립니다.
             </p>
           </section>
 
@@ -588,7 +588,7 @@ export default function HomePage() {
           <section className="rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-6 backdrop-blur-md space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-semibold">
-                {platform === "chzzk" ? "치지직 채널 구독" : "유튜브 채널 구독"}
+                {platform === "chzzk" ? "치지직 채널 팔로우" : "유튜브 채널 팔로우"}
               </h3>
               <div className="inline-flex rounded-full border border-zinc-800 bg-zinc-950/80 p-0.5">
                 <button
@@ -644,7 +644,7 @@ export default function HomePage() {
                 disabled={loading}
                 className="rounded-xl bg-emerald-400 px-5 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-emerald-300 transition disabled:opacity-50"
               >
-                + 구독
+                + 팔로우
               </button>
             </form>
             <p className="text-[11px] text-zinc-500">
