@@ -706,6 +706,70 @@ export default function HomePage() {
             </ul>
           )}
         </section>
+
+        {/* 팔로잉 채널 (치지직 스타일 동그란 프로필 목록) */}
+        <section className="space-y-2 border-t border-zinc-800/80 pt-3">
+          <div className="flex items-center justify-between px-1">
+            <h3 className="text-[11px] font-semibold text-zinc-400">
+              팔로잉 채널
+            </h3>
+            <span className="text-[11px] text-zinc-500">{creators.length}</span>
+          </div>
+          {creators.length === 0 ? (
+            <p className="px-1 text-[11px] text-zinc-500">
+              팔로우한 채널이 없습니다.
+            </p>
+          ) : (
+            <ul className="space-y-1">
+              {creators.map((c) => (
+                <li key={c.id}>
+                  <a
+                    href={
+                      c.platform === "youtube"
+                        ? `https://www.youtube.com/channel/${c.external_id}`
+                        : c.platform === "soop"
+                          ? `https://play.sooplive.co.kr/${c.external_id}`
+                          : `https://chzzk.naver.com/live/${c.external_id}`
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2.5 rounded-xl px-2 py-1.5 hover:bg-zinc-800/80 transition"
+                  >
+                    {c.avatar_url ? (
+                      <img
+                        src={c.avatar_url}
+                        alt={c.name}
+                        className={`h-7 w-7 shrink-0 rounded-full object-cover ${
+                          c.is_live
+                            ? "ring-2 ring-rose-500"
+                            : "ring-1 ring-zinc-700"
+                        }`}
+                      />
+                    ) : (
+                      <div
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                          c.is_live
+                            ? "bg-rose-500/20 text-rose-300 ring-2 ring-rose-500"
+                            : "bg-zinc-800 text-zinc-300"
+                        }`}
+                      >
+                        {c.name.slice(0, 1)}
+                      </div>
+                    )}
+                    <div className="flex min-w-0 flex-1 items-center justify-between gap-1">
+                      <span className="truncate text-xs font-medium text-zinc-200">
+                        {c.name}
+                      </span>
+                      {c.is_live && (
+                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-rose-500 animate-pulse" />
+                      )}
+                    </div>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </aside>
 
       {/* 오른쪽 메인 영역 */}
@@ -913,7 +977,7 @@ export default function HomePage() {
                     : "bg-zinc-600"
                 }`}
               />
-              팔로잉 중인 스트리머의 방송{" "}
+              스트리머의 라이브{" "}
               <span className="ml-1 text-sm font-normal text-zinc-500">
                 {liveCreators.length}
               </span>
