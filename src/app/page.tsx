@@ -98,7 +98,7 @@ export default function HomePage() {
   const [password, setPassword] = useState("");
   const [channelId, setChannelId] = useState("");
   const [channelName, setChannelName] = useState("");
-  const [platform, setPlatform] = useState<"chzzk" | "youtube">("chzzk");
+  const [platform, setPlatform] = useState<"chzzk" | "youtube" | "soop">("chzzk");
   const [notice, setNotice] = useState<{ text: string; type: NoticeType } | null>(null);
   const [pushEnabled, setPushEnabled] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -715,7 +715,11 @@ export default function HomePage() {
           <section className="h-full rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-6 backdrop-blur-md space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-semibold">
-                {platform === "chzzk" ? "치지직 채널 팔로우" : "유튜브 채널 팔로우"}
+                {platform === "chzzk"
+                  ? "치지직 채널 팔로우"
+                  : platform === "soop"
+                    ? "SOOP 채널 팔로우"
+                    : "유튜브 채널 팔로우"}
               </h3>
               <div className="inline-flex rounded-full border border-zinc-800 bg-zinc-950/80 p-0.5">
                 <button
@@ -728,6 +732,17 @@ export default function HomePage() {
                   }`}
                 >
                   치지직
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPlatform("soop")}
+                  className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                    platform === "soop"
+                      ? "bg-sky-500/20 text-sky-300"
+                      : "text-zinc-400 hover:text-zinc-200"
+                  }`}
+                >
+                  SOOP
                 </button>
                 <button
                   type="button"
@@ -752,7 +767,9 @@ export default function HomePage() {
                 placeholder={
                   platform === "chzzk"
                     ? "치지직 채널 ID"
-                    : "유튜브 채널 ID (UC로 시작)"
+                    : platform === "soop"
+                      ? "SOOP BJ 아이디"
+                      : "유튜브 채널 ID (UC로 시작)"
                 }
                 value={channelId}
                 onChange={(e) => setChannelId(e.target.value)}
@@ -778,6 +795,10 @@ export default function HomePage() {
               {platform === "chzzk" ? (
                 <>
                   예: <code>chzzk.naver.com/</code> 뒤의 32자리 영문·숫자 ID
+                </>
+              ) : platform === "soop" ? (
+                <>
+                  예: <code>sooplive.co.kr/</code> 뒤의 BJ 아이디
                 </>
               ) : (
                 <>
@@ -825,7 +846,9 @@ export default function HomePage() {
                       href={
                         c.platform === "youtube"
                           ? `https://www.youtube.com/channel/${c.external_id}`
-                          : `https://chzzk.naver.com/live/${c.external_id}`
+                          : c.platform === "soop"
+                            ? `https://play.sooplive.co.kr/${c.external_id}`
+                            : `https://chzzk.naver.com/live/${c.external_id}`
                       }
                       target="_blank"
                       rel="noopener noreferrer"
@@ -860,10 +883,16 @@ export default function HomePage() {
                             className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold tracking-wide ${
                               c.platform === "youtube"
                                 ? "bg-rose-500/15 text-rose-300"
-                                : "bg-[#00ffa3]/10 text-[#00ffa3]"
+                                : c.platform === "soop"
+                                  ? "bg-sky-500/15 text-sky-300"
+                                  : "bg-[#00ffa3]/10 text-[#00ffa3]"
                             }`}
                           >
-                            {c.platform === "youtube" ? "YT" : "CHZZK"}
+                            {c.platform === "youtube"
+                              ? "YT"
+                              : c.platform === "soop"
+                                ? "SOOP"
+                                : "CHZZK"}
                           </span>
                           <span
                             className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide ${
