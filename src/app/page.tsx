@@ -639,10 +639,10 @@ export default function HomePage() {
           </p>
         </div>
 
-        {/* 바로가기 / 내 링크 */}
+        {/* 바로가기 */}
         <section className="rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold">바로가기 / 내 링크</h3>
+            <h3 className="text-sm font-semibold">바로가기</h3>
             <span className="text-[11px] text-zinc-500">
               {quickLinks.length}
             </span>
@@ -905,10 +905,17 @@ export default function HomePage() {
           minHeight={140}
         >
           <section className="h-full rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-5 backdrop-blur-md space-y-3">
-            <h3 className="text-base font-semibold">
-              등록된 방송인{" "}
+            <h3 className="text-base font-semibold flex items-center gap-2">
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  liveCreators.length > 0
+                    ? "bg-rose-500 animate-pulse"
+                    : "bg-zinc-600"
+                }`}
+              />
+              팔로잉 중인 라이브{" "}
               <span className="ml-1 text-sm font-normal text-zinc-500">
-                {creators.length}
+                {liveCreators.length}
               </span>
             </h3>
 
