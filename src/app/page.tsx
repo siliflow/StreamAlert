@@ -306,13 +306,37 @@ export default function HomePage() {
     }
 
     setLoading(true);
+    let resolvedName = channelName.trim() || cleanId;
+    let avatarUrl: string | null = null;
+    let isLive = false;
+
+    if (platform === "chzzk") {
+      try {
+        const res = await fetch(
+          `/api/chzzk/channel?channelId=${encodeURIComponent(cleanId)}`
+        );
+        if (res.ok) {
+          const info = await res.json();
+          if (!channelName.trim() && info.channelName) {
+            resolvedName = info.channelName;
+          }
+          avatarUrl = info.channelImageUrl ?? null;
+          isLive = Boolean(info.openLive);
+        }
+      } catch {
+        // 프로필 조회 실패 시 기본값으로 진행
+      }
+    }
+
     const supabase = createClient();
     const { data, error } = await supabase
       .from("creators")
       .insert({
         platform,
         external_id: cleanId,
-        name: channelName.trim() || cleanId,
+        name: resolvedName,
+        avatar_url: avatarUrl,
+        is_live: isLive,
       })
       .select()
       .single();
@@ -468,9 +492,17 @@ export default function HomePage() {
                       rel="noopener noreferrer"
                       className="flex items-center gap-2.5 rounded-xl border border-zinc-800/80 bg-zinc-950/60 p-2.5 hover:border-rose-500/40 transition"
                     >
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-500/20 text-xs font-bold text-rose-300">
-                        {c.name.slice(0, 1)}
-                      </div>
+                      {c.avatar_url ? (
+                        <img
+                          src={c.avatar_url}
+                          alt={c.name}
+                          className="h-8 w-8 shrink-0 rounded-lg object-cover ring-1 ring-rose-500/40"
+                        />
+                      ) : (
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-500/20 text-xs font-bold text-rose-300">
+                          {c.name.slice(0, 1)}
+                        </div>
+                      )}
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-xs font-semibold text-zinc-100">
                           {c.name}
@@ -692,15 +724,25 @@ export default function HomePage() {
                     rel="noopener noreferrer"
                     className="group flex items-center gap-3.5 rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-4 backdrop-blur-md transition hover:border-emerald-500/40 hover:bg-zinc-900"
                   >
-                    <div
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-base font-bold ${
-                        c.is_live
-                          ? "bg-rose-500/20 text-rose-300 ring-2 ring-rose-500/50"
-                          : "bg-zinc-800 text-zinc-300"
-                      }`}
-                    >
-                      {c.name.slice(0, 1)}
-                    </div>
+                    {c.avatar_url ? (
+                      <img
+                        src={c.avatar_url}
+                        alt={c.name}
+                        className={`h-12 w-12 shrink-0 rounded-xl object-cover ${
+                          c.is_live ? "ring-2 ring-rose-500/60" : "ring-1 ring-zinc-700/80"
+                        }`}
+                      />
+                    ) : (
+                      <div
+                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-base font-bold ${
+                          c.is_live
+                            ? "bg-rose-500/20 text-rose-300 ring-2 ring-rose-500/50"
+                            : "bg-zinc-800 text-zinc-300"
+                        }`}
+                      >
+                        {c.name.slice(0, 1)}
+                      </div>
+                    )}
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
