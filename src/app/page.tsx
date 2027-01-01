@@ -913,7 +913,7 @@ export default function HomePage() {
                     : "bg-zinc-600"
                 }`}
               />
-              팔로잉 중인 라이브{" "}
+              팔로잉 중인 스트리머의 방송{" "}
               <span className="ml-1 text-sm font-normal text-zinc-500">
                 {liveCreators.length}
               </span>
