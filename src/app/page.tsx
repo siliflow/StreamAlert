@@ -94,6 +94,7 @@ export default function HomePage() {
   const [loading, setLoading] = useState(false);
   const [themeId, setThemeId] = useState<ThemeId>("emerald");
   const [customBg, setCustomBg] = useState<string | null>(null);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   const supabaseConfigured = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -356,6 +357,28 @@ export default function HomePage() {
     setChannelId("");
     setChannelName("");
     showNotice(`${data.name} 방송인 알림을 팔로우했습니다!`, "success");
+  }
+
+  async function handleDeleteCreator(creator: Creator) {
+    setOpenMenuId(null);
+    if (!userId) {
+      showNotice("삭제하려면 먼저 로그인해 주세요.", "error");
+      return;
+    }
+
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("creators")
+      .delete()
+      .eq("id", creator.id);
+
+    if (error) {
+      showNotice(`삭제 실패: ${error.message}`, "error");
+      return;
+    }
+
+    setCreators((prev) => prev.filter((c) => c.id !== creator.id));
+    showNotice(`${creator.name} 방송인이 목록에서 삭제되었습니다.`, "info");
   }
 
   return (
@@ -713,70 +736,108 @@ export default function HomePage() {
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
                 {creators.map((c) => (
-                  <a
+                  <div
                     key={c.id}
-                    href={
-                      c.platform === "youtube"
-                        ? `https://www.youtube.com/channel/${c.external_id}`
-                        : `https://chzzk.naver.com/live/${c.external_id}`
-                    }
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex items-center gap-3.5 rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-4 backdrop-blur-md transition hover:border-emerald-500/40 hover:bg-zinc-900"
+                    className="group relative flex items-center gap-3 rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-4 backdrop-blur-md transition hover:border-emerald-500/40 hover:bg-zinc-900"
                   >
-                    {c.avatar_url ? (
-                      <img
-                        src={c.avatar_url}
-                        alt={c.name}
-                        className={`h-12 w-12 shrink-0 rounded-xl object-cover ${
-                          c.is_live ? "ring-2 ring-rose-500/60" : "ring-1 ring-zinc-700/80"
-                        }`}
-                      />
-                    ) : (
-                      <div
-                        className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-base font-bold ${
-                          c.is_live
-                            ? "bg-rose-500/20 text-rose-300 ring-2 ring-rose-500/50"
-                            : "bg-zinc-800 text-zinc-300"
-                        }`}
-                      >
-                        {c.name.slice(0, 1)}
-                      </div>
-                    )}
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <p className="truncate font-semibold text-zinc-100 group-hover:text-emerald-300 transition">
-                          {c.name}
-                        </p>
-                        <span
-                          className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold tracking-wide ${
-                            c.platform === "youtube"
-                              ? "bg-rose-500/15 text-rose-300"
-                              : "bg-[#00ffa3]/10 text-[#00ffa3]"
+                    <a
+                      href={
+                        c.platform === "youtube"
+                          ? `https://www.youtube.com/channel/${c.external_id}`
+                          : `https://chzzk.naver.com/live/${c.external_id}`
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex min-w-0 flex-1 items-center gap-3.5"
+                    >
+                      {c.avatar_url ? (
+                        <img
+                          src={c.avatar_url}
+                          alt={c.name}
+                          className={`h-12 w-12 shrink-0 rounded-xl object-cover ${
+                            c.is_live ? "ring-2 ring-rose-500/60" : "ring-1 ring-zinc-700/80"
                           }`}
-                        >
-                          {c.platform === "youtube" ? "YT" : "CHZZK"}
-                        </span>
-                        <span
-                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide ${
+                        />
+                      ) : (
+                        <div
+                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-base font-bold ${
                             c.is_live
-                              ? "bg-rose-500/20 text-rose-300"
-                              : "bg-zinc-800 text-zinc-400"
+                              ? "bg-rose-500/20 text-rose-300 ring-2 ring-rose-500/50"
+                              : "bg-zinc-800 text-zinc-300"
                           }`}
                         >
-                          {c.is_live ? "● LIVE" : c.platform === "youtube" ? "RSS" : "OFF"}
-                        </span>
+                          {c.name.slice(0, 1)}
+                        </div>
+                      )}
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <p className="truncate font-semibold text-zinc-100 group-hover:text-emerald-300 transition">
+                            {c.name}
+                          </p>
+                          <span
+                            className={`shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-bold tracking-wide ${
+                              c.platform === "youtube"
+                                ? "bg-rose-500/15 text-rose-300"
+                                : "bg-[#00ffa3]/10 text-[#00ffa3]"
+                            }`}
+                          >
+                            {c.platform === "youtube" ? "YT" : "CHZZK"}
+                          </span>
+                          <span
+                            className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide ${
+                              c.is_live
+                                ? "bg-rose-500/20 text-rose-300"
+                                : "bg-zinc-800 text-zinc-400"
+                            }`}
+                          >
+                            {c.is_live ? "● LIVE" : c.platform === "youtube" ? "RSS" : "OFF"}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 truncate text-xs text-zinc-400">
+                          {c.is_live
+                            ? c.last_live_title || "라이브 방송 중"
+                            : c.platform === "youtube"
+                              ? c.last_live_title || "새 영상/라이브 대기 중"
+                              : "현재 오프라인"}
+                        </p>
                       </div>
-                      <p className="mt-0.5 truncate text-xs text-zinc-400">
-                        {c.is_live
-                          ? c.last_live_title || "라이브 방송 중"
-                          : c.platform === "youtube"
-                            ? c.last_live_title || "새 영상/라이브 대기 중"
-                            : "현재 오프라인"}
-                      </p>
+                    </a>
+
+                    {/* 세로 점 3개 메뉴 */}
+                    <div className="relative shrink-0">
+                      <button
+                        type="button"
+                        aria-label="메뉴 열기"
+                        onClick={() =>
+                          setOpenMenuId((prev) => (prev === c.id ? null : c.id))
+                        }
+                        className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 transition"
+                      >
+                        <svg
+                          className="h-4 w-4"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                        >
+                          <circle cx="12" cy="5" r="2" />
+                          <circle cx="12" cy="12" r="2" />
+                          <circle cx="12" cy="19" r="2" />
+                        </svg>
+                      </button>
+
+                      {openMenuId === c.id && (
+                        <div className="absolute right-0 top-9 z-20 w-28 rounded-xl border border-zinc-700 bg-zinc-900 p-1 shadow-xl">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteCreator(c)}
+                            className="w-full rounded-lg px-3 py-2 text-left text-xs font-medium text-rose-400 hover:bg-rose-500/15 transition"
+                          >
+                            삭제
+                          </button>
+                        </div>
+                      )}
                     </div>
-                  </a>
+                  </div>
                 ))}
               </div>
             )}
