@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import DraggablePanel, { PanelLayout } from "@/components/DraggablePanel";
 
 interface Creator {
   id: string;
@@ -69,6 +70,15 @@ const BG_THEMES = [
 
 type ThemeId = (typeof BG_THEMES)[number]["id"];
 
+const DEFAULT_PANEL_LAYOUTS: Record<string, PanelLayout> = {
+  auth: { x: 24, y: 84, w: 300, h: 270 },
+  live: { x: 24, y: 374, w: 300, h: 165 },
+  ad: { x: 24, y: 558, w: 300, h: 130 },
+  theme: { x: 356, y: 24, w: 720, h: 58 },
+  follow: { x: 356, y: 102, w: 720, h: 168 },
+  creators: { x: 356, y: 290, w: 720, h: 300 },
+};
+
 function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
@@ -95,6 +105,31 @@ export default function HomePage() {
   const [themeId, setThemeId] = useState<ThemeId>("emerald");
   const [customBg, setCustomBg] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [panelLayouts, setPanelLayouts] = useState<Record<string, PanelLayout>>(
+    DEFAULT_PANEL_LAYOUTS
+  );
+
+  const handleLayoutChange = useCallback((id: string, next: PanelLayout) => {
+    setPanelLayouts((prev) => {
+      const updated = { ...prev, [id]: next };
+      try {
+        localStorage.setItem("streamalert-panel-layouts", JSON.stringify(updated));
+      } catch {
+        // ignore storage errors
+      }
+      return updated;
+    });
+  }, []);
+
+  function handleResetLayouts() {
+    setPanelLayouts(DEFAULT_PANEL_LAYOUTS);
+    try {
+      localStorage.removeItem("streamalert-panel-layouts");
+    } catch {
+      // ignore storage errors
+    }
+    showNotice("패널 위치와 크기를 기본값으로 초기화했습니다.", "info");
+  }
 
   const supabaseConfigured = Boolean(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
@@ -173,6 +208,13 @@ export default function HomePage() {
       const savedBg = localStorage.getItem("streamalert-bg-image");
       if (savedBg) {
         setCustomBg(savedBg);
+      }
+      const savedLayouts = localStorage.getItem("streamalert-panel-layouts");
+      if (savedLayouts) {
+        setPanelLayouts({
+          ...DEFAULT_PANEL_LAYOUTS,
+          ...JSON.parse(savedLayouts),
+        });
       }
     } catch {
       // ignore storage errors
