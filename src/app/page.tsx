@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import DraggablePanel, { PanelLayout } from "@/components/DraggablePanel";
-import ChzzkSidebar from "@/components/ChzzkSidebar";
 
 interface Creator {
   id: string;
@@ -72,13 +71,9 @@ const BG_THEMES = [
 type ThemeId = (typeof BG_THEMES)[number]["id"];
 
 const DEFAULT_PANEL_LAYOUTS: Record<string, PanelLayout> = {
-  auth: { x: 24, y: 84, w: 300, h: 270 },
-  live: { x: 24, y: 374, w: 300, h: 165 },
-  ad: { x: 24, y: 558, w: 300, h: 130 },
-  theme: { x: 356, y: 24, w: 720, h: 58 },
-  follow: { x: 356, y: 102, w: 720, h: 168 },
-  creators: { x: 356, y: 290, w: 720, h: 300 },
-  links: { x: 24, y: 708, w: 300, h: 240 },
+  theme: { x: 28, y: 24, w: 740, h: 58 },
+  follow: { x: 28, y: 102, w: 740, h: 168 },
+  creators: { x: 28, y: 290, w: 740, h: 320 },
 };
 
 interface QuickLink {
@@ -477,15 +472,11 @@ export default function HomePage() {
       className="min-h-screen transition-colors duration-300"
       style={backgroundStyle}
     >
-      <ChzzkSidebar
-        creators={creators}
-        quickLinks={quickLinks}
-        onResetLayouts={handleResetLayouts}
-      />
-      <div className="relative mx-auto min-h-screen max-w-[1440px] pl-20 pr-4 py-6 lg:pl-64 lg:pr-0">
-        {/* 브랜드 (왼쪽 상단 고정) */}
-        <div className="mb-4 flex items-center gap-3 px-1 lg:absolute lg:left-6 lg:top-6 lg:mb-0">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-400 text-zinc-950 font-black shadow-lg shadow-emerald-500/20">
+      {/* 완전 좌측 고정 사이드바 */}
+      <aside className="fixed left-0 top-0 z-40 flex h-screen w-[280px] flex-col gap-4 overflow-y-auto border-r border-zinc-800/80 bg-[#141517]/95 p-4 backdrop-blur-md">
+        {/* 브랜드 */}
+        <div className="flex items-center gap-3 px-1 pt-1">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-400 text-zinc-950 font-black shadow-lg shadow-emerald-500/20">
             S
           </div>
           <div>
@@ -499,16 +490,7 @@ export default function HomePage() {
         </div>
 
         {/* 로그인 / 계정 카드 */}
-        <DraggablePanel
-          id="auth"
-          defaultLayout={DEFAULT_PANEL_LAYOUTS.auth}
-          layout={panelLayouts.auth}
-          onLayoutChange={handleLayoutChange}
-          minWidth={240}
-          minHeight={180}
-          className="mb-4 lg:mb-0"
-        >
-          <section className="h-full rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-5 backdrop-blur-md space-y-4">
+        <section className="rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold">로그인 & 알림</h2>
               <span
@@ -584,20 +566,10 @@ export default function HomePage() {
                 </div>
               </form>
             )}
-          </section>
-        </DraggablePanel>
+        </section>
 
         {/* 방송 중 카드 */}
-        <DraggablePanel
-          id="live"
-          defaultLayout={DEFAULT_PANEL_LAYOUTS.live}
-          layout={panelLayouts.live}
-          onLayoutChange={handleLayoutChange}
-          minWidth={220}
-          minHeight={110}
-          className="mb-4 lg:mb-0"
-        >
-          <section className="h-full rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-5 backdrop-blur-md space-y-3">
+        <section className="rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-4 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold flex items-center gap-2">
                 <span
@@ -652,32 +624,92 @@ export default function HomePage() {
                 ))}
               </ul>
             )}
-          </section>
-        </DraggablePanel>
+        </section>
 
         {/* 작은 광고 배너 영역 (AdSense / 카카오 애드핏 연동 자리) */}
-        <DraggablePanel
-          id="ad"
-          defaultLayout={DEFAULT_PANEL_LAYOUTS.ad}
-          layout={panelLayouts.ad}
-          onLayoutChange={handleLayoutChange}
-          minWidth={220}
-          minHeight={95}
-          className="mb-4 lg:mb-0"
-        >
-          <div className="h-full rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/45 p-4 text-center space-y-1.5 backdrop-blur-md flex flex-col items-center justify-center">
-            <span className="inline-block rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] font-semibold tracking-wider text-zinc-400">
-              AD
-            </span>
-            <p className="text-xs font-medium text-zinc-300">
-              작은 광고 배너 영역
-            </p>
-            <p className="text-[11px] text-zinc-500">
-              Google AdSense · 카카오 애드핏 코드를 여기에 넣으시면 됩니다.
-            </p>
-          </div>
-        </DraggablePanel>
+        <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/45 p-4 text-center space-y-1.5">
+          <span className="inline-block rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] font-semibold tracking-wider text-zinc-400">
+            AD
+          </span>
+          <p className="text-xs font-medium text-zinc-300">
+            작은 광고 배너 영역
+          </p>
+          <p className="text-[11px] text-zinc-500">
+            Google AdSense · 카카오 애드핏 코드를 여기에 넣으시면 됩니다.
+          </p>
+        </div>
 
+        {/* 바로가기 / 내 링크 */}
+        <section className="rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold">바로가기 / 내 링크</h3>
+            <span className="text-[11px] text-zinc-500">
+              {quickLinks.length}
+            </span>
+          </div>
+
+          <form onSubmit={handleAddQuickLink} className="space-y-2">
+            <input
+              type="text"
+              placeholder="사이트 이름"
+              value={linkLabel}
+              onChange={(e) => setLinkLabel(e.target.value)}
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3 py-1.5 text-xs outline-none focus:border-emerald-400"
+            />
+            <div className="flex gap-1.5">
+              <input
+                type="text"
+                placeholder="https://example.com"
+                value={linkUrl}
+                onChange={(e) => setLinkUrl(e.target.value)}
+                className="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-zinc-950/80 px-3 py-1.5 text-xs outline-none focus:border-emerald-400"
+                required
+              />
+              <button
+                type="submit"
+                className="shrink-0 rounded-xl bg-emerald-400 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-300 transition"
+              >
+                +
+              </button>
+            </div>
+          </form>
+
+          {quickLinks.length === 0 ? (
+            <p className="text-[11px] text-zinc-500">
+              자주 가는 사이트나 내가 만든 웹 링크를 추가해 보세요.
+            </p>
+          ) : (
+            <ul className="space-y-1.5">
+              {quickLinks.map((link) => (
+                <li
+                  key={link.id}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-zinc-800/80 bg-zinc-950/60 px-3 py-2 hover:border-emerald-500/40 transition"
+                >
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-w-0 flex-1 truncate text-xs font-medium text-zinc-200 hover:text-emerald-300 transition"
+                  >
+                    🔗 {link.label}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteQuickLink(link.id)}
+                    className="shrink-0 text-xs text-zinc-500 hover:text-rose-400 transition"
+                    aria-label="링크 삭제"
+                  >
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </aside>
+
+      {/* 오른쪽 메인 영역 */}
+      <div className="relative min-h-screen ml-[280px] p-6">
         {/* 상단 바: 배경 테마 선택 */}
         <DraggablePanel
           id="theme"
@@ -1004,84 +1036,6 @@ export default function HomePage() {
                   </div>
                 ))}
               </div>
-            )}
-          </section>
-        </DraggablePanel>
-
-        {/* 바로가기 / 커스텀 링크 사이드바 패널 */}
-        <DraggablePanel
-          id="links"
-          defaultLayout={DEFAULT_PANEL_LAYOUTS.links}
-          layout={panelLayouts.links}
-          onLayoutChange={handleLayoutChange}
-          minWidth={220}
-          minHeight={180}
-          className="mb-4 lg:mb-0"
-        >
-          <section className="h-full rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-5 backdrop-blur-md space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold">바로가기 / 내 링크</h3>
-              <span className="text-[11px] text-zinc-500">
-                {quickLinks.length}
-              </span>
-            </div>
-
-            <form onSubmit={handleAddQuickLink} className="space-y-2">
-              <input
-                type="text"
-                placeholder="사이트 이름"
-                value={linkLabel}
-                onChange={(e) => setLinkLabel(e.target.value)}
-                className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3 py-1.5 text-xs outline-none focus:border-emerald-400"
-              />
-              <div className="flex gap-1.5">
-                <input
-                  type="text"
-                  placeholder="https://example.com"
-                  value={linkUrl}
-                  onChange={(e) => setLinkUrl(e.target.value)}
-                  className="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-zinc-950/80 px-3 py-1.5 text-xs outline-none focus:border-emerald-400"
-                  required
-                />
-                <button
-                  type="submit"
-                  className="shrink-0 rounded-xl bg-emerald-400 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-300 transition"
-                >
-                  +
-                </button>
-              </div>
-            </form>
-
-            {quickLinks.length === 0 ? (
-              <p className="text-[11px] text-zinc-500 pt-1">
-                자주 가는 사이트나 내가 만든 웹 링크를 추가해 보세요.
-              </p>
-            ) : (
-              <ul className="space-y-1.5 pt-1">
-                {quickLinks.map((link) => (
-                  <li
-                    key={link.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-zinc-800/80 bg-zinc-950/60 px-3 py-2 hover:border-emerald-500/40 transition"
-                  >
-                    <a
-                      href={link.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-w-0 flex-1 truncate text-xs font-medium text-zinc-200 hover:text-emerald-300 transition"
-                    >
-                      🔗 {link.label}
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteQuickLink(link.id)}
-                      className="shrink-0 text-xs text-zinc-500 hover:text-rose-400 transition"
-                      aria-label="링크 삭제"
-                    >
-                      ×
-                    </button>
-                  </li>
-                ))}
-              </ul>
             )}
           </section>
         </DraggablePanel>
