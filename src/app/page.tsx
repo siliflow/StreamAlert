@@ -77,7 +77,14 @@ const DEFAULT_PANEL_LAYOUTS: Record<string, PanelLayout> = {
   theme: { x: 356, y: 24, w: 720, h: 58 },
   follow: { x: 356, y: 102, w: 720, h: 168 },
   creators: { x: 356, y: 290, w: 720, h: 300 },
+  links: { x: 1100, y: 24, w: 280, h: 340 },
 };
+
+interface QuickLink {
+  id: string;
+  label: string;
+  url: string;
+}
 
 function urlBase64ToUint8Array(base64String: string) {
   const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -108,6 +115,43 @@ export default function HomePage() {
   const [panelLayouts, setPanelLayouts] = useState<Record<string, PanelLayout>>(
     DEFAULT_PANEL_LAYOUTS
   );
+  const [quickLinks, setQuickLinks] = useState<QuickLink[]>([]);
+  const [linkLabel, setLinkLabel] = useState("");
+  const [linkUrl, setLinkUrl] = useState("");
+
+  function handleAddQuickLink(e: React.FormEvent) {
+    e.preventDefault();
+    const rawUrl = linkUrl.trim();
+    if (!rawUrl) return;
+    const normalizedUrl =
+      rawUrl.startsWith("http://") || rawUrl.startsWith("https://")
+        ? rawUrl
+        : `https://${rawUrl}`;
+    const next: QuickLink = {
+      id: `${Date.now()}`,
+      label: linkLabel.trim() || normalizedUrl.replace(/^https?:\/\//, ""),
+      url: normalizedUrl,
+    };
+    const updated = [next, ...quickLinks];
+    setQuickLinks(updated);
+    setLinkLabel("");
+    setLinkUrl("");
+    try {
+      localStorage.setItem("streamalert-custom-links", JSON.stringify(updated));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function handleDeleteQuickLink(id: string) {
+    const updated = quickLinks.filter((l) => l.id !== id);
+    setQuickLinks(updated);
+    try {
+      localStorage.setItem("streamalert-custom-links", JSON.stringify(updated));
+    } catch {
+      // ignore storage errors
+    }
+  }
 
   const handleLayoutChange = useCallback((id: string, next: PanelLayout) => {
     setPanelLayouts((prev) => {
@@ -215,6 +259,10 @@ export default function HomePage() {
           ...DEFAULT_PANEL_LAYOUTS,
           ...JSON.parse(savedLayouts),
         });
+      }
+      const savedLinks = localStorage.getItem("streamalert-custom-links");
+      if (savedLinks) {
+        setQuickLinks(JSON.parse(savedLinks));
       }
     } catch {
       // ignore storage errors
@@ -950,6 +998,84 @@ export default function HomePage() {
                   </div>
                 ))}
               </div>
+            )}
+          </section>
+        </DraggablePanel>
+
+        {/* 바로가기 / 커스텀 링크 사이드바 패널 */}
+        <DraggablePanel
+          id="links"
+          defaultLayout={DEFAULT_PANEL_LAYOUTS.links}
+          layout={panelLayouts.links}
+          onLayoutChange={handleLayoutChange}
+          minWidth={220}
+          minHeight={180}
+          className="mb-4 lg:mb-0"
+        >
+          <section className="h-full rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-5 backdrop-blur-md space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold">바로가기 / 내 링크</h3>
+              <span className="text-[11px] text-zinc-500">
+                {quickLinks.length}
+              </span>
+            </div>
+
+            <form onSubmit={handleAddQuickLink} className="space-y-2">
+              <input
+                type="text"
+                placeholder="사이트 이름"
+                value={linkLabel}
+                onChange={(e) => setLinkLabel(e.target.value)}
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 px-3 py-1.5 text-xs outline-none focus:border-emerald-400"
+              />
+              <div className="flex gap-1.5">
+                <input
+                  type="text"
+                  placeholder="https://example.com"
+                  value={linkUrl}
+                  onChange={(e) => setLinkUrl(e.target.value)}
+                  className="min-w-0 flex-1 rounded-xl border border-zinc-800 bg-zinc-950/80 px-3 py-1.5 text-xs outline-none focus:border-emerald-400"
+                  required
+                />
+                <button
+                  type="submit"
+                  className="shrink-0 rounded-xl bg-emerald-400 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-300 transition"
+                >
+                  +
+                </button>
+              </div>
+            </form>
+
+            {quickLinks.length === 0 ? (
+              <p className="text-[11px] text-zinc-500 pt-1">
+                자주 가는 사이트나 내가 만든 웹 링크를 추가해 보세요.
+              </p>
+            ) : (
+              <ul className="space-y-1.5 pt-1">
+                {quickLinks.map((link) => (
+                  <li
+                    key={link.id}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-zinc-800/80 bg-zinc-950/60 px-3 py-2 hover:border-emerald-500/40 transition"
+                  >
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-w-0 flex-1 truncate text-xs font-medium text-zinc-200 hover:text-emerald-300 transition"
+                    >
+                      🔗 {link.label}
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteQuickLink(link.id)}
+                      className="shrink-0 text-xs text-zinc-500 hover:text-rose-400 transition"
+                      aria-label="링크 삭제"
+                    >
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ul>
             )}
           </section>
         </DraggablePanel>
