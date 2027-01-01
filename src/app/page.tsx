@@ -428,26 +428,33 @@ export default function HomePage() {
       className="min-h-screen transition-colors duration-300"
       style={backgroundStyle}
     >
-      <div className="mx-auto grid min-h-screen max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[310px_1fr]">
-        {/* 왼쪽 사이드바: 로그인 + 방송 중 */}
-        <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
-          {/* 브랜드 */}
-          <div className="flex items-center gap-3 px-1">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-400 text-zinc-950 font-black shadow-lg shadow-emerald-500/20">
-              S
-            </div>
-            <div>
-              <h1 className="text-base font-bold tracking-tight leading-none">
-                StreamAlert
-              </h1>
-              <p className="mt-0.5 text-[11px] text-zinc-400">
-                치지직 · 라이브 알림
-              </p>
-            </div>
+      <div className="relative mx-auto min-h-screen max-w-[1440px] px-4 py-6 lg:p-0">
+        {/* 브랜드 (왼쪽 상단 고정) */}
+        <div className="mb-4 flex items-center gap-3 px-1 lg:absolute lg:left-6 lg:top-6 lg:mb-0">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-400 text-zinc-950 font-black shadow-lg shadow-emerald-500/20">
+            S
           </div>
+          <div>
+            <h1 className="text-base font-bold tracking-tight leading-none">
+              StreamAlert
+            </h1>
+            <p className="mt-0.5 text-[11px] text-zinc-400">
+              치지직 · 라이브 알림
+            </p>
+          </div>
+        </div>
 
-          {/* 로그인 / 계정 카드 */}
-          <section className="rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-5 backdrop-blur-md space-y-4">
+        {/* 로그인 / 계정 카드 */}
+        <DraggablePanel
+          id="auth"
+          defaultLayout={DEFAULT_PANEL_LAYOUTS.auth}
+          layout={panelLayouts.auth}
+          onLayoutChange={handleLayoutChange}
+          minWidth={240}
+          minHeight={180}
+          className="mb-4 lg:mb-0"
+        >
+          <section className="h-full rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-5 backdrop-blur-md space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold">로그인 & 알림</h2>
               <span
@@ -524,9 +531,19 @@ export default function HomePage() {
               </form>
             )}
           </section>
+        </DraggablePanel>
 
-          {/* 방송 중 카드 */}
-          <section className="rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-5 backdrop-blur-md space-y-3">
+        {/* 방송 중 카드 */}
+        <DraggablePanel
+          id="live"
+          defaultLayout={DEFAULT_PANEL_LAYOUTS.live}
+          layout={panelLayouts.live}
+          onLayoutChange={handleLayoutChange}
+          minWidth={220}
+          minHeight={110}
+          className="mb-4 lg:mb-0"
+        >
+          <section className="h-full rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-5 backdrop-blur-md space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-semibold flex items-center gap-2">
                 <span
@@ -582,9 +599,19 @@ export default function HomePage() {
               </ul>
             )}
           </section>
+        </DraggablePanel>
 
-          {/* 작은 광고 배너 영역 (AdSense / 카카오 애드핏 연동 자리) */}
-          <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/45 p-4 text-center space-y-1.5 backdrop-blur-md">
+        {/* 작은 광고 배너 영역 (AdSense / 카카오 애드핏 연동 자리) */}
+        <DraggablePanel
+          id="ad"
+          defaultLayout={DEFAULT_PANEL_LAYOUTS.ad}
+          layout={panelLayouts.ad}
+          onLayoutChange={handleLayoutChange}
+          minWidth={220}
+          minHeight={95}
+          className="mb-4 lg:mb-0"
+        >
+          <div className="h-full rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/45 p-4 text-center space-y-1.5 backdrop-blur-md flex flex-col items-center justify-center">
             <span className="inline-block rounded bg-zinc-800 px-1.5 py-0.5 text-[9px] font-semibold tracking-wider text-zinc-400">
               AD
             </span>
@@ -595,12 +622,19 @@ export default function HomePage() {
               Google AdSense · 카카오 애드핏 코드를 여기에 넣으시면 됩니다.
             </p>
           </div>
-        </aside>
+        </DraggablePanel>
 
-        {/* 오른쪽 메인 영역 */}
-        <main className="space-y-6">
-          {/* 상단 바: 배경 테마 선택 */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-800/80 bg-zinc-900/55 px-4 py-3 backdrop-blur-md">
+        {/* 상단 바: 배경 테마 선택 */}
+        <DraggablePanel
+          id="theme"
+          defaultLayout={DEFAULT_PANEL_LAYOUTS.theme}
+          layout={panelLayouts.theme}
+          onLayoutChange={handleLayoutChange}
+          minWidth={320}
+          minHeight={54}
+          className="mb-4 lg:mb-0"
+        >
+          <div className="h-full flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-800/80 bg-zinc-900/55 px-4 py-2.5 backdrop-blur-md">
             <div className="flex items-center gap-2 text-xs text-zinc-400">
               <span>배경 테마</span>
             </div>
@@ -636,53 +670,49 @@ export default function HomePage() {
                   초기화
                 </button>
               )}
-            </div>
-          </div>
-
-          {/* 히어로 섹션 */}
-          <section className="space-y-2 pt-1">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              MVP · 치지직 연동 완료
-            </div>
-            <h2 className="text-3xl font-bold tracking-tight">
-              좋아하는 방송인의 라이브를
-              <span className="text-emerald-400"> 놓치지 마세요</span>
-            </h2>
-            <p className="text-sm text-zinc-400 max-w-xl">
-              채널을 팔로우하고 푸시 알림을 켜두면, 방송이 시작될 때 PC와 모바일로 바로 알려드립니다.
-            </p>
-          </section>
-
-          {/* 알림 배너 */}
-          {notice && (
-            <div
-              className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm ${
-                notice.type === "success"
-                  ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
-                  : notice.type === "error"
-                    ? "border-rose-500/30 bg-rose-500/10 text-rose-200"
-                    : "border-zinc-700 bg-zinc-900/90 text-zinc-200"
-              }`}
-            >
-              <span>{notice.text}</span>
               <button
-                onClick={() => setNotice(null)}
-                className="ml-4 text-xs opacity-70 hover:opacity-100"
+                type="button"
+                onClick={handleResetLayouts}
+                className="rounded-full border border-zinc-700 bg-zinc-950/80 px-3 py-1 text-xs font-medium text-zinc-300 hover:border-emerald-400/60 hover:text-emerald-300 transition"
               >
-                닫기
+                배치 초기화
               </button>
             </div>
-          )}
+          </div>
+        </DraggablePanel>
 
-          {!supabaseConfigured && (
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-200">
-              <code>.env.local</code>에 Supabase 환경변수를 설정해 주세요.
-            </div>
-          )}
+        {/* 알림 배너 (오른쪽 상단) */}
+        {notice && (
+          <div
+            className={`fixed bottom-5 right-5 z-50 flex items-center justify-between rounded-xl border px-4 py-3 text-sm shadow-xl backdrop-blur-md ${
+              notice.type === "success"
+                ? "border-emerald-500/30 bg-emerald-500/15 text-emerald-200"
+                : notice.type === "error"
+                  ? "border-rose-500/30 bg-rose-500/15 text-rose-200"
+                  : "border-zinc-700 bg-zinc-900/90 text-zinc-200"
+            }`}
+          >
+            <span>{notice.text}</span>
+            <button
+              onClick={() => setNotice(null)}
+              className="ml-4 text-xs opacity-70 hover:opacity-100"
+            >
+              닫기
+            </button>
+          </div>
+        )}
 
-          {/* 채널 추가 카드 (치지직 / 유튜브) */}
-          <section className="rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-6 backdrop-blur-md space-y-4">
+        {/* 채널 추가 카드 (치지직 / 유튜브) */}
+        <DraggablePanel
+          id="follow"
+          defaultLayout={DEFAULT_PANEL_LAYOUTS.follow}
+          layout={panelLayouts.follow}
+          onLayoutChange={handleLayoutChange}
+          minWidth={320}
+          minHeight={130}
+          className="mb-4 lg:mb-0"
+        >
+          <section className="h-full rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-6 backdrop-blur-md space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-semibold">
                 {platform === "chzzk" ? "치지직 채널 팔로우" : "유튜브 채널 팔로우"}
@@ -756,9 +786,18 @@ export default function HomePage() {
               )}
             </p>
           </section>
+        </DraggablePanel>
 
-          {/* 등록된 방송인 그리드 */}
-          <section className="space-y-3">
+        {/* 등록된 방송인 그리드 */}
+        <DraggablePanel
+          id="creators"
+          defaultLayout={DEFAULT_PANEL_LAYOUTS.creators}
+          layout={panelLayouts.creators}
+          onLayoutChange={handleLayoutChange}
+          minWidth={280}
+          minHeight={140}
+        >
+          <section className="h-full rounded-2xl border border-zinc-800/80 bg-zinc-900/50 p-5 backdrop-blur-md space-y-3">
             <h3 className="text-base font-semibold">
               등록된 방송인{" "}
               <span className="ml-1 text-sm font-normal text-zinc-500">
@@ -884,7 +923,7 @@ export default function HomePage() {
               </div>
             )}
           </section>
-        </main>
+        </DraggablePanel>
       </div>
     </div>
   );
