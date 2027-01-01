@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import DraggablePanel, { PanelLayout } from "@/components/DraggablePanel";
+import ChzzkSidebar from "@/components/ChzzkSidebar";
 
 interface Creator {
   id: string;
@@ -476,7 +477,12 @@ export default function HomePage() {
       className="min-h-screen transition-colors duration-300"
       style={backgroundStyle}
     >
-      <div className="relative mx-auto min-h-screen max-w-[1440px] px-4 py-6 lg:p-0">
+      <ChzzkSidebar
+        creators={creators}
+        quickLinks={quickLinks}
+        onResetLayouts={handleResetLayouts}
+      />
+      <div className="relative mx-auto min-h-screen max-w-[1440px] pl-20 pr-4 py-6 lg:pl-64 lg:pr-0">
         {/* 브랜드 (왼쪽 상단 고정) */}
         <div className="mb-4 flex items-center gap-3 px-1 lg:absolute lg:left-6 lg:top-6 lg:mb-0">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-400 text-zinc-950 font-black shadow-lg shadow-emerald-500/20">
