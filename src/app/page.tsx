@@ -77,7 +77,7 @@ const DEFAULT_PANEL_LAYOUTS: Record<string, PanelLayout> = {
   theme: { x: 356, y: 24, w: 720, h: 58 },
   follow: { x: 356, y: 102, w: 720, h: 168 },
   creators: { x: 356, y: 290, w: 720, h: 300 },
-  links: { x: 1100, y: 24, w: 280, h: 340 },
+  links: { x: 24, y: 708, w: 300, h: 240 },
 };
 
 interface QuickLink {
