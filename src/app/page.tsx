@@ -504,7 +504,10 @@ export default function HomePage() {
           ) : (
             <ul className="space-y-1">
               {creators.map((c) => (
-                <li key={c.id}>
+                <li
+                  key={c.id}
+                  className="group relative flex items-center gap-1 rounded-xl pr-1 hover:bg-zinc-800/80 transition"
+                >
                   <a
                     href={
                       c.platform === "youtube"
@@ -515,7 +518,7 @@ export default function HomePage() {
                     }
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2.5 rounded-xl px-2 py-1.5 hover:bg-zinc-800/80 transition"
+                    className="flex min-w-0 flex-1 items-center gap-2.5 px-2 py-1.5"
                   >
                     {c.avatar_url ? (
                       <img
@@ -547,6 +550,41 @@ export default function HomePage() {
                       )}
                     </div>
                   </a>
+
+                  <div className="relative shrink-0">
+                    <button
+                      type="button"
+                      aria-label="채널 메뉴"
+                      onClick={() =>
+                        setOpenMenuId((prev) =>
+                          prev === `sidebar-${c.id}` ? null : `sidebar-${c.id}`
+                        )
+                      }
+                      className="flex h-6 w-6 items-center justify-center rounded-md text-zinc-500 opacity-0 group-hover:opacity-100 hover:bg-zinc-700/80 hover:text-zinc-100 transition"
+                    >
+                      <svg
+                        className="h-3.5 w-3.5"
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                      >
+                        <circle cx="12" cy="5" r="2" />
+                        <circle cx="12" cy="12" r="2" />
+                        <circle cx="12" cy="19" r="2" />
+                      </svg>
+                    </button>
+
+                    {openMenuId === `sidebar-${c.id}` && (
+                      <div className="absolute right-0 top-7 z-30 w-24 rounded-xl border border-zinc-700 bg-zinc-900 p-1 shadow-xl">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteCreator(c)}
+                          className="w-full rounded-lg px-2.5 py-1.5 text-left text-xs font-medium text-rose-400 hover:bg-rose-500/15 transition"
+                        >
+                          삭제
+                        </button>
+                      </div>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
@@ -983,18 +1021,18 @@ export default function HomePage() {
               </span>
             </h3>
 
-            {creators.length === 0 ? (
+            {liveCreators.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 p-10 text-center space-y-2">
                 <p className="text-sm font-medium text-zinc-300">
-                  아직 등록된 방송인이 없습니다
+                  현재 라이브 중인 스트리머가 없습니다
                 </p>
                 <p className="text-xs text-zinc-500">
-                  위 카드에서 치지직 채널 ID를 추가하면 여기에 카드 형태로 표시됩니다.
+                  팔로우한 스트리머가 방송을 시작하면 여기에 자동으로 표시됩니다.
                 </p>
               </div>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2">
-                {creators.map((c) => (
+                {liveCreators.map((c) => (
                   <div
                     key={c.id}
                     className="group relative flex items-center gap-3 rounded-2xl border border-zinc-800/90 bg-zinc-900/65 p-4 backdrop-blur-md transition hover:border-emerald-500/40 hover:bg-zinc-900"
@@ -1077,7 +1115,9 @@ export default function HomePage() {
                         type="button"
                         aria-label="메뉴 열기"
                         onClick={() =>
-                          setOpenMenuId((prev) => (prev === c.id ? null : c.id))
+                          setOpenMenuId((prev) =>
+                            prev === `card-${c.id}` ? null : `card-${c.id}`
+                          )
                         }
                         className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100 transition"
                       >
@@ -1092,7 +1132,7 @@ export default function HomePage() {
                         </svg>
                       </button>
 
-                      {openMenuId === c.id && (
+                      {openMenuId === `card-${c.id}` && (
                         <div className="absolute right-0 top-9 z-20 w-28 rounded-xl border border-zinc-700 bg-zinc-900 p-1 shadow-xl">
                           <button
                             type="button"
